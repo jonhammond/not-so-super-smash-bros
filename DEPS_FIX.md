@@ -1,6 +1,6 @@
 # DEPS_FIX — Dependabot remediation plan
 
-> **Status:** Phases 1–4 executed 2026-12-01 on local branch `deps-fix` (not pushed); Verification passed locally. Phases 5–6 are pending and need a separate go-ahead; the repo-setting change and the push to `stg-smash` each need explicit confirmation.
+> **Status:** Phases 1–4 executed 2026-12-01 on local branch `deps-fix` (not pushed); Verification passed locally. Phase 5 config files (`.github/dependabot.yml`, `.github/workflows/test.yml`) are added on the same branch. Still pending: enabling Dependabot security updates (repo setting) and Phase 6; the repo-setting change, the push/PR and the push to `stg-smash` each need explicit confirmation.
 
 ## Context
 
