@@ -2,23 +2,18 @@
  * Module Dependencies
  */
 
-var gulp = require('gulp');
-var jshint = require('gulp-jshint');
-var browserSync = require('browser-sync');
-var reload = browserSync.reload;
-var nodemon = require('gulp-nodemon');
-var connect = require('gulp-connect');
-var uglify = require('gulp-uglify');
-var minifyCSS = require('gulp-minify-css');
-var clean = require('gulp-clean');
-var concat = require('gulp-concat');
-var runSequence = require('run-sequence');
-
+const gulp = require('gulp');
+const jshint = require('gulp-jshint');
+const browserSync = require('browser-sync');
+const reload = browserSync.reload;
+const nodemon = require('gulp-nodemon');
+const uglify = require('gulp-uglify');
+const minifyCSS = require('gulp-minify-css');
+const clean = require('gulp-clean');
 
 /**
  * Config
  */
-
 var paths = {
   styles: [
     './src/client/css/*.css',
@@ -49,6 +44,10 @@ var nodemonDistConfig = {
 /**
  * Gulp Tasks
  */
+gulp.task('clean', function() {
+  return gulp.src('/dist/*')
+    .pipe(clean({force: true}));
+});
 
 gulp.task('lint', function() {
   return gulp.src(paths.scripts)
@@ -56,12 +55,9 @@ gulp.task('lint', function() {
     .pipe(jshint.reporter('jshint-stylish'));
 });
 
-gulp.task('browser-sync', ['nodemon'], function(done) {
-  browserSync({
-    proxy: "localhost:3000",  // local node app address
-    port: 5000,  // use *different* port than above
-    notify: true
-  }, done);
+gulp.task('copy-server-files', function () {
+  return gulp.src('/src/server/**/*')
+    .pipe(gulp.dest('/dist/server/'));
 });
 
 gulp.task('nodemon', function (cb) {
@@ -80,33 +76,30 @@ gulp.task('nodemon', function (cb) {
   });
 });
 
-gulp.task('watch', function() {
-  gulp.watch(paths.scripts, ['lint']);
-});
-
-gulp.task('clean', function() {
-  gulp.src('./dist/*')
-    .pipe(clean({force: true}));
-});
-
 gulp.task('minify-css', function() {
   var opts = {comments:true, spare:true};
-  gulp.src(paths.styles)
+  return gulp.src(paths.styles)
     .pipe(minifyCSS(opts))
-    .pipe(gulp.dest('./dist/client/css/'));
+    .pipe(gulp.dest('/dist/client/css/'));
 });
 
 gulp.task('minify-js', function() {
-  gulp.src(paths.scripts)
+  return gulp.src(paths.scripts)
     .pipe(uglify())
-    .pipe(gulp.dest('./dist/client/js/'));
+    .pipe(gulp.dest('/dist/client/js/'));
 });
 
-gulp.task('copy-server-files', function () {
-  gulp.src('./src/server/**/*')
-    .pipe(gulp.dest('./dist/server/'));
-});
+gulp.task('browser-sync', gulp.series('nodemon', function(done) {
+  browserSync({
+    proxy: "localhost:3000",  // local node app address
+    port: 5000,  // use *different* port than above
+    notify: true
+  }, done);
+}));
 
+gulp.task('watch', function() {
+  gulp.watch(paths.scripts);
+});
 
 gulp.task('connectDist', function (cb) {
   var called = false;
@@ -124,14 +117,46 @@ gulp.task('connectDist', function (cb) {
   });
 });
 
+/**
+ * Run test once and exit
+ */
+const path = require('path');
+// const configFilePath = path.resolve(__dirname, 'karma.conf.js');
+const karma = require('karma')
+const parseConfig = karma.config.parseConfig
+const jasmine = require('gulp-jasmine');
+const Server = karma.Server
+
+gulp.task('test', async function (done) {
+  return parseConfig(null, { port: 5000 }, { promiseConfig: true, throwErrors: true }
+).then(
+  (karmaConfig) => {
+    // gulp.src('/spec/test/**.js')
+    // .pipe(jasmine())
+
+    const server = new Server(karmaConfig, function doneCallback(exitCode, possibleErrorCode) {
+      console.log('Karma has exited with ' + exitCode)
+      console.log('Error ' + possibleErrorCode)
+      process.exit(exitCode)
+    })
+    
+    server.on('progress', function(data) {
+      console.log('Karma progress: ' + data)
+      process.stdout.write(data)
+    })
+
+    server.on("browser_register", function (browser) {
+      console.log("A new browser was registered");
+    });
+  },
+  (rejectReason) => {
+     /* respond to the rejection reason error */ 
+     console.error('Rejected: ' + rejectReason)}
+);
+});
 
 // *** default task *** //
-gulp.task('default', ['browser-sync', 'watch'], function(){});
+gulp.task('default', gulp.series('browser-sync', 'watch'));
 
 // *** build task *** //
-gulp.task('build', function() {
-  runSequence(
-    ['clean'],
-    ['lint', 'minify-css', 'minify-js', 'copy-server-files', 'connectDist']
-  );
-});
+gulp.task('build', gulp.series('clean', 'lint', 'minify-css', 'minify-js', 'copy-server-files', 'connectDist'));
