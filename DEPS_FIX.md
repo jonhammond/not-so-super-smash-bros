@@ -61,7 +61,7 @@ Intended outcome: 0 open Dependabot alerts, `npm audit` clean, runtime tree redu
   "engines": { "node": ">=24" },
   "scripts": {
     "start": "node ./src/server/app.js",
-    "dev": "node --watch --inspect=0.0.0.0:9229 ./src/server/app.js",
+    "dev": "node --watch --inspect=127.0.0.1:9229 ./src/server/app.js",
     "test": "node --test"
   },
   "dependencies": {

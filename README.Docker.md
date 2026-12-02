@@ -20,7 +20,7 @@ docker compose up --build
 The application will be available at:
 - **Game View**: http://localhost:3000
 - **Controller**: http://localhost:3000/controller
-- **Debug Port**: 9229 (for Node.js debugging)
+- **Debug Port**: 9229 (for Node.js debugging, published on `127.0.0.1` only)
 
 ### Production Mode
 
@@ -95,7 +95,7 @@ docker compose up --build
 ## Ports
 
 - **3000**: Express server (game & controller pages)
-- **9229**: Node.js debugger
+- **9229**: Node.js debugger (host loopback only)
 
 ## Troubleshooting
 

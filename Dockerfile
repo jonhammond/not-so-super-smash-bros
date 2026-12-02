@@ -25,8 +25,9 @@ RUN --mount=type=bind,source=package.json,target=package.json \
 COPY . .
 # Expose the port that the application listens on.
 EXPOSE 3000 9229
-# Run the application.
-CMD npm run dev
+# Run the application. The inspector listens on all interfaces inside the
+# container only; compose.yaml publishes 9229 on the host loopback.
+CMD ["node", "--watch", "--inspect=0.0.0.0:9229", "./src/server/app.js"]
 
 # FROM base AS staging
 # RUN --mount=type=bind,source=package.json,target=package.json \

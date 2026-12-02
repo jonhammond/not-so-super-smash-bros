@@ -18,7 +18,7 @@ Core data flows & integration points
 Developer workflows (how to run & debug)
 --------------------------------------
 - Install dependencies: `npm install` (Node.js >= 24; runtime deps are only `express`, `morgan`, `socket.io`).
-- Dev: `npm run dev` (runs `node --watch --inspect=0.0.0.0:9229 ./src/server/app.js`; the server restarts on change, reload the browser manually).
+- Dev: `npm run dev` (runs `node --watch --inspect=127.0.0.1:9229 ./src/server/app.js`; the server restarts on change, reload the browser manually).
 - Run server only: `npm start` (runs `node ./src/server/app.js`), served on `http://localhost:3000`.
 - Test: `npm test` (runs `node --test`; `test/smoke.test.js` boots the server on an ephemeral port and exercises the HTTP routes and the socket room flow with `socket.io-client`).
 - There is no build step, bundler or linter: the client is served as static files from `src/client`, and the Socket.IO client is served by the server at `/socket.io/socket.io.js`.

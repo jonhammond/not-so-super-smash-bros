@@ -14,7 +14,7 @@ services:
       target: dev
     ports:
       - 3000:3000
-      - 9229:9229
+      - 127.0.0.1:9229:9229
     volumes:
       - ./src:/usr/src/app/src
     environment:
