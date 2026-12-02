@@ -32,19 +32,19 @@ In your GitLab project, go to **Settings > CI/CD > Variables** and add:
 
 ### 3. Deploy
 
-The deployment will automatically trigger when you push to the `main` branch.
+The deployment will automatically trigger when you push to the `stg-smash` branch.
 
 To manually trigger a deployment:
 1. Go to **CI/CD > Pipelines** in GitLab
 2. Click **Run Pipeline**
-3. Select the `main` branch
+3. Select the `stg-smash` branch
 
 ## Deployment Process
 
 The GitLab CI pipeline has two stages:
 
 1. **test**: Runs `npm ci` and `npm test`
-2. **deploy**: Deploys to Heroku (only on `main` branch)
+2. **deploy**: Deploys to Heroku (only on `stg-smash` branch)
 
 ## Files Created
 
