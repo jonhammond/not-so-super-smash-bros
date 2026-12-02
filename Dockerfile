@@ -53,7 +53,7 @@ COPY . .
 # Expose the port that the application listens on.
 EXPOSE 3000
 # Run the application.
-CMD npm start
+CMD ["npm", "start"]
 
 FROM base AS test
 ENV NODE_ENV=test
