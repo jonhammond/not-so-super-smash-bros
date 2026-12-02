@@ -1,98 +1,69 @@
-# Heroku Deployment via GitLab CI/CD
+# Heroku Deployment
 
-This project is configured to automatically deploy to Heroku from GitLab.
+Two Heroku apps deploy automatically from this GitHub repository through
+Heroku's GitHub integration (Deploy tab > GitHub > Automatic deploys). A push
+or merge to the tracked branch is a deploy; there is no manual step.
 
-## Prerequisites
+| Heroku app            | Tracked branch | URL                                           |
+| --------------------- | -------------- | --------------------------------------------- |
+| `notsosupersmashbros` | `master`       | https://notsosupersmashbros.jonhammond.org/   |
+| `stg-smash`           | `stg-smash`    | https://stg-smash-3e6b16e7c4bb.herokuapp.com/ |
 
-1. A Heroku account and app created
-2. GitLab repository with CI/CD enabled
+`notsosupersmashbros` is the public game. Merging a pull request into `master`
+releases it within about a minute.
 
-## Setup Instructions
+`stg-smash-3e6b16e7c4bb` is only the hostname of the `stg-smash` app. Use the
+app name `stg-smash` with the Heroku CLI.
 
-### 1. Create Heroku App
+## How a deploy runs
 
-```bash
-heroku create "stg-smash-3e6b16e7c4bb"
-```
+1. GitHub notifies Heroku of the push.
+2. Heroku builds the tracked branch with the `heroku/nodejs` buildpack on the
+   `heroku-24` stack. Node comes from `engines.node` in `package.json`.
+3. Heroku starts the `web` process from the `Procfile` (`web: npm start`).
+   The server binds to `process.env.PORT`.
 
-Or create via the Heroku dashboard.
+Heroku does not use the `Dockerfile`. A push to `stg-smash` also runs
+`.github/workflows/main.yml`, which builds the `test` stage and then pushes the
+`prod` image to Docker Hub as `:latest`. That image is separate from both
+Heroku apps.
 
-### 2. Configure GitLab CI/CD Variables
+## Before merging to `master`
 
-In your GitLab project, go to **Settings > CI/CD > Variables** and add:
+`.github/workflows/test.yml` runs `npm ci`, `npm test` and
+`npm audit --audit-level=high` on every pull request to `master`. Merge only
+when it passes, because the merge goes live.
 
-- **HEROKU_API_KEY**: Your Heroku API key
-  - Find it at: https://dashboard.heroku.com/account
-  - Or run: `heroku auth:token`
-  - Mark as **Protected** and **Masked** 
-
-- **HEROKU_APP_NAME**: Your Heroku app name
-  - Example: `not-so-super-smash-bros`
-  - Mark as **Protected**
-
-### 3. Deploy
-
-The deployment will automatically trigger when you push to the `stg-smash` branch.
-
-To manually trigger a deployment:
-1. Go to **CI/CD > Pipelines** in GitLab
-2. Click **Run Pipeline**
-3. Select the `stg-smash` branch
-
-## Deployment Process
-
-The GitLab CI pipeline has two stages:
-
-1. **test**: Runs `npm ci` and `npm test`
-2. **deploy**: Deploys to Heroku (only on `stg-smash` branch)
-
-## Files Created
-
-- **Procfile**: Tells Heroku how to run the app (`web: npm start`)
-- **.gitlab-ci.yml**: Updated with deployment stage
-
-## Verify Deployment
-
-After deployment:
+## Verify a deploy
 
 ```bash
-heroku logs --tail --app "stg-smash-3e6b16e7c4bb"
-heroku open --app "stg-smash-3e6b16e7c4bb"
+heroku releases --app notsosupersmashbros
+heroku releases --app stg-smash
+heroku logs --tail --app notsosupersmashbros
 ```
 
-Or visit: `https://stg-smash-3e6b16e7c4bb.herokuapp.com`
+Each release is listed as `Deploy <commit>`; compare the commit with
+`git rev-parse --short origin/master` or `origin/stg-smash`.
 
-## Troubleshooting
-
-### Build fails on Heroku
-
-Check the build logs in GitLab CI/CD or run:
-```bash
-heroku logs --tail --app "stg-smash-3e6b16e7c4bb"
-```
-
-### Environment variables
-
-Add any required environment variables to Heroku:
-```bash
-heroku config:set VARIABLE_NAME=value --app "stg-smash-3e6b16e7c4bb"
-```
-
-### Port binding
-
-The app already uses `process.env.PORT || 3000` which is required for Heroku.
-
-## Manual Deployment (Alternative)
-
-If you prefer to deploy manually without GitLab CI/CD:
+## Roll back
 
 ```bash
-# Login to Heroku
-heroku login
-
-# Add Heroku remote
-heroku git:remote -a your-app-name
-
-# Deploy
-git push heroku stg-smash
+heroku rollback --app notsosupersmashbros
 ```
+
+This restores the previous release. The next push to the tracked branch deploys
+again, so also revert the commit on that branch.
+
+## Config vars
+
+```bash
+heroku config --app notsosupersmashbros
+heroku config:set NAME=value --app notsosupersmashbros
+```
+
+## GitLab CI
+
+`.gitlab-ci.yml` defines a `test` stage and a `deploy_production` job that
+pushes `stg-smash` to Heroku with `dpl`. It only runs if the repository is
+mirrored to a GitLab project with `HEROKU_API_KEY` and `HEROKU_APP_NAME` set as
+CI/CD variables. The deploys described above do not depend on it.
