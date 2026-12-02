@@ -6,7 +6,7 @@
 
 # Want to help us make this template better? Share your feedback here: https://forms.gle/ybq9Krt8jtBL3iCk7
 
-ARG NODE_VERSION=24.8.0
+ARG NODE_VERSION=24.23.0
 
 FROM node:${NODE_VERSION}-alpine AS base
 
@@ -24,7 +24,7 @@ RUN --mount=type=bind,source=package.json,target=package.json \
 # Copy the rest of the source files into the image.
 COPY . .
 # Expose the port that the application listens on.
-EXPOSE 3000 5000 9229
+EXPOSE 3000 9229
 # Run the application.
 CMD npm run dev
 

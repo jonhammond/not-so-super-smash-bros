@@ -14,7 +14,6 @@ services:
       target: dev
     ports:
       - 3000:3000
-      - 5001:5000
       - 9229:9229
     volumes:
       - ./src:/usr/src/app/src

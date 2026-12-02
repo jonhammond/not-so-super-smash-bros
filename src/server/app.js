@@ -2,8 +2,6 @@
 import express from 'express';
 import { join } from 'path';
 import logger from 'morgan';
-import cookieParser from 'cookie-parser';
-import bodyParser from 'body-parser';
 
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
@@ -27,9 +25,6 @@ var server = app.listen(app.get('port'), function(err) {
 });
 // *** config middleware *** //
 app.use(logger('dev'));
-app.use(express.json());
-app.use(bodyParser.urlencoded({ extended: false }));
-app.use(cookieParser());
 app.use(express.static(join(__dirname, '../client')));
 
 
@@ -120,4 +115,5 @@ io.on('connect', function(socket){
 });
 
 
+export { io };
 export default server;

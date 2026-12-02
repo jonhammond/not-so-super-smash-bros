@@ -11,7 +11,7 @@ This guide explains how to run the game using Docker.
 
 ### Development Mode
 
-Run the application with live-reload:
+Run the application with automatic server restart (`npm run dev`, i.e. `node --watch`):
 
 ```bash
 docker compose up --build
@@ -20,7 +20,6 @@ docker compose up --build
 The application will be available at:
 - **Game View**: http://localhost:3000
 - **Controller**: http://localhost:3000/controller
-- **Browser-sync proxy**: http://localhost:5001 (with live-reload)
 - **Debug Port**: 9229 (for Node.js debugging)
 
 ### Production Mode
@@ -44,7 +43,7 @@ docker build --target test -t not-so-super-smash-bros-test .
 
 The Dockerfile includes three build stages:
 
-1. **dev**: Development mode with hot-reload via nodemon
+1. **dev**: Development mode, server restarts on change via `node --watch`
    - Includes all dev dependencies
    - Source code mounted as volume for live changes
    - Debug port exposed (9229)
@@ -55,7 +54,7 @@ The Dockerfile includes three build stages:
    - Runs on port 3000
 
 3. **test**: Test runner
-   - Runs Jasmine tests during build
+   - Runs `npm test` (`node --test` smoke test) during build
 
 ### Volume Mounting
 
@@ -96,18 +95,17 @@ docker compose up --build
 ## Ports
 
 - **3000**: Express server (game & controller pages)
-- **5001**: Browser-sync proxy (used in dev mode)
 - **9229**: Node.js debugger
 
 ## Troubleshooting
 
 ### Container won't start
 - Ensure Docker Desktop is running
-- Check if ports 3000, 5001, or 9229 are already in use
+- Check if ports 3000 or 9229 are already in use
 
 ### Changes not reflecting
 - Make sure you're editing files in the `src` directory
-- Nodemon should automatically restart the server
+- `node --watch` should automatically restart the server; reload the browser to pick up client changes
 
 ### Dependencies issues
 - Rebuild the image: `docker compose build --no-cache`

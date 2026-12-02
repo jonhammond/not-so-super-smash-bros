@@ -41,11 +41,10 @@ To manually trigger a deployment:
 
 ## Deployment Process
 
-The GitLab CI pipeline has three stages:
+The GitLab CI pipeline has two stages:
 
-1. **test**: Runs `npm run test`
-2. **stg_deploy**: Runs the gulp build process
-3. **deploy**: Deploys to Heroku (only on `main` branch)
+1. **test**: Runs `npm ci` and `npm test`
+2. **deploy**: Deploys to Heroku (only on `main` branch)
 
 ## Files Created
 

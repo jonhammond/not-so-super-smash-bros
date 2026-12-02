@@ -1,6 +1,6 @@
 # DEPS_FIX — Dependabot remediation plan
 
-> **Status:** proposed 2026-12-01, not yet executed. Phases 1–6 need a separate go-ahead; file deletions, the repo-setting change, and the push to `stg-smash` each need explicit confirmation.
+> **Status:** Phases 1–4 executed 2026-12-01 on local branch `deps-fix` (not pushed); Verification passed locally. Phases 5–6 are pending and need a separate go-ahead; the repo-setting change and the push to `stg-smash` each need explicit confirmation.
 
 ## Context
 

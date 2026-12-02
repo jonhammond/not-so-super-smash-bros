@@ -17,12 +17,11 @@ Core data flows & integration points
 
 Developer workflows (how to run & debug)
 --------------------------------------
-- Install dependencies: `npm install` (inspect `package.json` for devDependencies like `gulp`, `browser-sync`).
-- Dev: the project historically uses Gulp. Two common approaches:
-  - Run the dev live-reload flow: `gulp` (default task starts `browser-sync` which proxies `localhost:3000` and serves on port 5000; `nodemon` runs the server defined in `gulpfile.js` -> `./src/server/app.js`).
-  - Run server only: `npm start` (runs `node ./src/server/app.js`). This is useful for debugging server/socket behavior.
-- Lint: `gulp lint` runs jshint on `src/client/js/*.js` per `gulpfile.js`.
-- Build: `gulp build` runs `clean`, `lint`, CSS/JS minification, `copy-server-files` and `connectDist`. Note: the build expects `./dist/server/bin/www` in `nodemonDistConfig` — if you rely on production wiring, verify `dist` artifacts (this project historically expects running `gulp` during development).
+- Install dependencies: `npm install` (Node.js >= 24; runtime deps are only `express`, `morgan`, `socket.io`).
+- Dev: `npm run dev` (runs `node --watch --inspect=0.0.0.0:9229 ./src/server/app.js`; the server restarts on change, reload the browser manually).
+- Run server only: `npm start` (runs `node ./src/server/app.js`), served on `http://localhost:3000`.
+- Test: `npm test` (runs `node --test`; `test/smoke.test.js` boots the server on an ephemeral port and exercises the HTTP routes and the socket room flow with `socket.io-client`).
+- There is no build step, bundler or linter: the client is served as static files from `src/client`, and the Socket.IO client is served by the server at `/socket.io/socket.io.js`.
 
 Project-specific conventions & gotchas
 ------------------------------------
@@ -49,6 +48,6 @@ Editing guidance for AI agents
 -----------------------------
 - When modifying socket events change both server and the relevant client files (controller and view/state code). Search for the event string across the repo before renaming.
 - Keep player indices/arrays in sync: controller index -> sprite naming pattern and HP text positions (see `chars.js` switch on controller index).
-- Prefer small, reversible changes. The project has no unit tests; validate by running `npm start` and opening the view and controller pages, or by running `gulp` for live reload.
+- Prefer small, reversible changes. Run `npm test` after server or socket changes; game logic has no unit tests, so validate it by running `npm run dev` and opening the view and controller pages.
 
 If anything is unclear or you'd like the doc to include more examples (e.g. precise state file references, or a short checklist for adding a new character), tell me which area to expand and I'll iterate.

@@ -18,16 +18,18 @@
     <p>Star button on your controller is your power up. Once you see your character change color of the game screen, your power up is activated. Press the star button to use it</p>
 
   <h3>Download</h3>
-  <p>You must have node and gulp installed in order to download this game</p>
+  <p>You must have Node.js 24 or newer installed in order to download this game</p>
     <p>To Download this game:</p>
       <ul>
         <li>Fork and clone</li>
         <li>Run npm install</li>
-        <li>Run gulp</li>
+        <li>Run <code>npm run dev</code> (restarts on changes) or <code>npm start</code></li>
+        <li>Open http://localhost:3000</li>
+        <li>Run <code>npm test</code> to run the smoke test</li>
       </ul>
 
   <h3>Running with Docker</h3>
-  <p>Alternatively, you can run the game using Docker (no need to install Node.js or gulp):</p>
+  <p>Alternatively, you can run the game using Docker (no need to install Node.js):</p>
     <ul>
       <li>Fork and clone</li>
       <li>Make sure Docker Desktop is running</li>
